@@ -1,0 +1,396 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Leicester Rota</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one week grid, staff down the side, days across; sticky name column so it scrolls cleanly on a phone. */
+:root {
+  --bg: #f3f5f4;
+  --surface: #ffffff;
+  --fg: #16201d;
+  --muted: #62706b;
+  --line: #dbe2df;
+  --accent: #1d6b57;
+  --accent-fg: #ffffff;
+  --accent-soft: #dcefe8;
+  --today: #fff4d6;
+  --me: #e4f1ec;
+  --danger: #b3382c;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111715; --surface: #1a2321; --fg: #e8efec; --muted: #91a29c; --line: #2c3935;
+    --accent: #52c3a2; --accent-fg: #0c1a16; --accent-soft: #1e3a31; --today: #3a3217; --me: #1f3a31; --danger: #f08577;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111715; --surface: #1a2321; --fg: #e8efec; --muted: #91a29c; --line: #2c3935;
+  --accent: #52c3a2; --accent-fg: #0c1a16; --accent-soft: #1e3a31; --today: #3a3217; --me: #1f3a31; --danger: #f08577;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.eyebrow { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { margin: 2px 0 0; font-family: var(--font-display); font-size: 30px; line-height: 1.1; text-wrap: balance; }
+h2 { margin: 0; font-family: var(--font-display); font-size: 16px; }
+button, select, input { font: inherit; color: inherit; }
+.btn {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 500;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.danger { color: var(--danger); }
+.btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.weeknav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.weeknav .label { font-family: var(--font-display); font-weight: 700; font-size: 18px; flex: 1 1 200px; min-width: 0; }
+.who { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+.who select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 160px; }
+#status { min-height: 20px; color: var(--muted); font-size: 14px; }
+#status.err { color: var(--danger); }
+.mine { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.mine ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.mine li { background: var(--me); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.mine li.off { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.mine .d { font-size: 12px; color: var(--muted); display: block; }
+.mine .s { font-weight: 600; overflow-wrap: anywhere; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+thead th { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+thead th .date { display: block; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--fg); font-weight: 600; }
+th.today, td.today { background: var(--today); }
+th.name { position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 150px; border-right: 1px solid var(--line); font-weight: 600; }
+tr.me th.name, tr.me td { background: var(--me); }
+th.name .role { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+td { min-width: 92px; }
+td.off { color: var(--muted); }
+td input { width: 100%; min-width: 80px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 7px; }
+.rm { margin-top: 4px; font-size: 12px; padding: 2px 8px; }
+.note, .tools { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.note p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note textarea { width: 100%; min-height: 76px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; color: inherit; resize: vertical; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row input { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; flex: 1 1 140px; min-width: 0; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+.muted { color: var(--muted); font-size: 13px; margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: border-color .15s, background .15s; } }
+</style>
+
+<main>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Maki &amp; Ramen Leicester</p>
+      <h1>Staff rota</h1>
+    </div>
+    <button id="editBtn" class="btn" type="button" hidden>Edit rota</button>
+  </header>
+
+  <nav class="weeknav" aria-label="Choose week">
+    <button id="prev" class="btn" type="button" aria-label="Previous week">&larr;</button>
+    <div id="weekLabel" class="label" aria-live="polite"></div>
+    <button id="today" class="btn" type="button">This week</button>
+    <button id="next" class="btn" type="button" aria-label="Next week">&rarr;</button>
+  </nav>
+
+  <div class="who">
+    <label for="me">Show my shifts</label>
+    <select id="me"></select>
+  </div>
+
+  <div id="status" role="status"></div>
+  <section id="mine" class="mine" hidden></section>
+  <div class="tablewrap"><table id="grid"></table></div>
+  <section id="note" class="note" hidden></section>
+  <section id="tools" class="tools" hidden></section>
+</main>
+
+<script>
+(function () {
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var DAY_MS = 864e5;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var db = null, canEdit = false, editing = false;
+  var weekStart = mondayOf(new Date());
+  var state = { staff: [], note: '' };
+  var lastJson = null, unsub = null, timer = null, pendingRender = false, loaded = false;
+  var writing = Promise.resolve();
+  var me = '';
+  try { me = localStorage.getItem('rota-me') || ''; } catch (e) {}
+
+  function mondayOf(date) {
+    var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return d;
+  }
+  function weekId(d) { return d.toISOString().slice(0, 10); }
+  function dayDate(i) { return new Date(weekStart.getTime() + i * DAY_MS); }
+  function fmt(d, opts) { return d.toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, opts)); }
+  function todayIndex() {
+    var t = new Date();
+    var u = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
+    var i = Math.round((u - weekStart.getTime()) / DAY_MS);
+    return i >= 0 && i < 7 ? i : -1;
+  }
+  function sig(s) { return JSON.stringify({ staff: s.staff, note: s.note }); }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function isOff(v) { return !v || /^(off|hol|holiday|leave|ao|a\/l)$/i.test(v.trim()); }
+  function el(tag, props, kids) {
+    var n = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) {
+      if (k === 'class') n.className = props[k];
+      else if (k === 'text') n.textContent = props[k];
+      else n.setAttribute(k, props[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function setStatus(msg, isErr) {
+    var s = $('status'); s.textContent = msg || ''; s.className = isErr ? 'err' : '';
+  }
+
+  /* ---------- saving ---------- */
+  function save() {
+    if (!db) return;
+    var id = weekId(weekStart);
+    var body = { weekStart: id, staff: clone(state.staff), note: state.note, updatedAt: new Date().toISOString() };
+    lastJson = sig(state);
+    writing = writing.then(function () { return db.doc('weeks/' + id).set(body); })
+      .then(function () { setStatus('Saved'); setTimeout(function () { if ($('status').textContent === 'Saved') setStatus(''); }, 1800); })
+      .catch(function () { setStatus('Could not save. Check your connection and try again.', true); });
+  }
+
+  /* ---------- live data ---------- */
+  function watch() {
+    if (!db) return;
+    if (unsub) unsub();
+    clearTimeout(timer);
+    loaded = false; lastJson = null;
+    setStatus('Loading rota…');
+    timer = setTimeout(function () { if (!loaded) setStatus("Can't reach the rota yet. It may be out of date.", true); }, 10000);
+    unsub = db.doc('weeks/' + weekId(weekStart)).onSnapshot(function (snap) {
+      if (snap.metadata.fromCache && !snap.exists) return;
+      loaded = true; clearTimeout(timer); setStatus('');
+      var d = snap.exists ? snap.data() : null;
+      var next = { staff: d && d.staff ? clone(d.staff) : [], note: d && d.note ? d.note : '' };
+      if (sig(next) === lastJson) return;
+      state = next; lastJson = sig(state);
+      if (editing && $('grid').contains(document.activeElement)) { pendingRender = true; return; }
+      render();
+    }, function () {
+      clearTimeout(timer);
+      setStatus('Rota unavailable. Reopen the page to try again.', true);
+    });
+  }
+
+  /* ---------- rendering ---------- */
+  function render() {
+    var ws = weekStart;
+    $('weekLabel').textContent = 'Week commencing ' + fmt(ws, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    $('editBtn').hidden = !canEdit;
+    $('editBtn').textContent = editing ? 'Done editing' : 'Edit rota';
+    $('editBtn').className = 'btn' + (editing ? ' primary' : '');
+    renderMe(); renderMine(); renderGrid(); renderNote(); renderTools();
+  }
+
+  function renderMe() {
+    var sel = $('me');
+    sel.textContent = '';
+    sel.appendChild(el('option', { value: '', text: 'Nobody' }));
+    state.staff.forEach(function (p) {
+      var o = el('option', { value: p.name, text: p.name });
+      if (p.name === me) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+
+  function renderMine() {
+    var box = $('mine');
+    var p = state.staff.filter(function (x) { return x.name === me; })[0];
+    if (!p) { box.hidden = true; return; }
+    box.hidden = false; box.textContent = '';
+    box.appendChild(el('h2', { text: 'Your week, ' + p.name }));
+    var ul = el('ul');
+    for (var i = 0; i < 7; i++) {
+      var v = (p.shifts && p.shifts[i]) || '';
+      ul.appendChild(el('li', { class: isOff(v) ? 'off' : '' }, [
+        el('span', { class: 'd', text: DAYS[i] + ' ' + fmt(dayDate(i), { day: 'numeric', month: 'short' }) }),
+        el('span', { class: 's', text: v.trim() || 'Off' })
+      ]));
+    }
+    box.appendChild(ul);
+  }
+
+  function renderGrid() {
+    var g = $('grid'); g.textContent = '';
+    if (!state.staff.length) {
+      g.style.minWidth = '0';
+      var msg = canEdit
+        ? 'Nothing here for this week yet. Press Edit rota to add staff, or copy last week.'
+        : "This week's rota hasn't been published yet.";
+      g.appendChild(el('tbody', null, [el('tr', null, [el('td', { class: 'empty', text: msg })])]));
+      return;
+    }
+    g.style.minWidth = '';
+    var ti = todayIndex();
+    var hr = el('tr', null, [el('th', { class: 'name', text: 'Team' })]);
+    for (var i = 0; i < 7; i++) {
+      hr.appendChild(el('th', { class: i === ti ? 'today' : '' }, [
+        document.createTextNode(DAYS[i]),
+        el('span', { class: 'date', text: fmt(dayDate(i), { day: 'numeric', month: 'short' }) })
+      ]));
+    }
+    g.appendChild(el('thead', null, [hr]));
+    var tb = el('tbody');
+    state.staff.forEach(function (p, idx) {
+      var nameCell = el('th', { class: 'name', scope: 'row' }, [
+        document.createTextNode(p.name),
+        p.role ? el('span', { class: 'role', text: p.role }) : null
+      ]);
+      if (editing) nameCell.appendChild(removeBtn(idx));
+      var tr = el('tr', { class: p.name === me ? 'me' : '' }, [nameCell]);
+      for (var d = 0; d < 7; d++) {
+        var v = (p.shifts && p.shifts[d]) || '';
+        var td = el('td', { class: (d === ti ? 'today ' : '') + (!editing && isOff(v) ? 'off' : '') });
+        if (editing) {
+          var inp = el('input', { type: 'text', value: v, 'aria-label': p.name + ' ' + DAYS[d], autocomplete: 'off', enterkeyhint: 'next' });
+          inp.dataset.i = idx; inp.dataset.d = d;
+          td.appendChild(inp);
+        } else {
+          td.textContent = v.trim() || '–';
+        }
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    });
+    g.appendChild(tb);
+  }
+
+  function removeBtn(idx) {
+    var b = el('button', { class: 'btn danger rm', type: 'button', text: 'Remove' });
+    var armed = false, t;
+    b.addEventListener('click', function () {
+      if (!armed) {
+        armed = true; b.textContent = 'Sure? Tap again';
+        t = setTimeout(function () { armed = false; b.textContent = 'Remove'; }, 3000);
+        return;
+      }
+      clearTimeout(t);
+      state.staff.splice(idx, 1); save(); render();
+    });
+    return b;
+  }
+
+  function renderNote() {
+    var box = $('note'); box.textContent = '';
+    if (editing) {
+      box.hidden = false;
+      box.appendChild(el('h2', { text: 'Notes for the team' }));
+      var ta = el('textarea', { id: 'noteInput', 'aria-label': 'Notes for the team', placeholder: 'e.g. Deliveries Tuesday and Friday. Swap shifts with the team in the group chat.' });
+      ta.value = state.note;
+      ta.addEventListener('change', function () { state.note = ta.value; save(); });
+      box.appendChild(ta);
+    } else if (state.note.trim()) {
+      box.hidden = false;
+      box.appendChild(el('h2', { text: 'Notes for the team' }));
+      box.appendChild(el('p', { text: state.note }));
+    } else { box.hidden = true; }
+  }
+
+  var copyArmed = false;
+  function renderTools() {
+    var box = $('tools'); box.textContent = '';
+    if (!canEdit || !editing) { box.hidden = true; return; }
+    box.hidden = false;
+    box.appendChild(el('h2', { text: 'Add to this week' }));
+    var name = el('input', { id: 'newName', type: 'text', placeholder: 'Name', 'aria-label': 'Name' });
+    var role = el('input', { id: 'newRole', type: 'text', placeholder: 'Role (Chef, FOH, KP…)', 'aria-label': 'Role' });
+    var add = el('button', { class: 'btn primary', type: 'button', text: 'Add person' });
+    function doAdd() {
+      var n = name.value.trim(); if (!n) { name.focus(); return; }
+      state.staff.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: n, role: role.value.trim(), shifts: ['', '', '', '', '', '', ''] });
+      save(); render();
+      var again = $('newName'); if (again) again.focus();
+    }
+    add.addEventListener('click', doAdd);
+    [name, role].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') doAdd(); }); });
+    box.appendChild(el('div', { class: 'row' }, [name, role, add]));
+
+    var copy = el('button', { class: 'btn', type: 'button', text: "Copy last week's team and shifts" });
+    copy.addEventListener('click', function () {
+      if (state.staff.length && !copyArmed) {
+        copyArmed = true; copy.textContent = 'This replaces the current week. Tap again';
+        setTimeout(function () { copyArmed = false; copy.textContent = "Copy last week's team and shifts"; }, 3500);
+        return;
+      }
+      copyArmed = false;
+      var prev = weekId(new Date(weekStart.getTime() - 7 * DAY_MS));
+      db.doc('weeks/' + prev).get().then(function (s) {
+        var d = s.exists ? s.data() : null;
+        if (!d || !d.staff || !d.staff.length) { setStatus('No rota found for last week.', true); return; }
+        state.staff = clone(d.staff); save(); render();
+      }).catch(function () { setStatus('Could not read last week.', true); });
+    });
+    box.appendChild(el('div', { class: 'row' }, [copy]));
+    box.appendChild(el('p', { class: 'muted', text: 'Type shifts straight into the grid, for example 11-close or 5-10pm. Leave a cell empty or type OFF for a day off. Changes save as you go.' }));
+  }
+
+  /* ---------- events ---------- */
+  $('grid').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.tagName !== 'INPUT' || t.dataset.i === undefined) return;
+    var p = state.staff[+t.dataset.i]; if (!p) return;
+    p.shifts = p.shifts || ['', '', '', '', '', '', ''];
+    p.shifts[+t.dataset.d] = t.value.trim();
+    save();
+  });
+  $('grid').addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (pendingRender && !$('grid').contains(document.activeElement)) { pendingRender = false; render(); }
+    }, 0);
+  });
+  $('me').addEventListener('change', function (e) {
+    me = e.target.value;
+    try { localStorage.setItem('rota-me', me); } catch (err) {}
+    renderMine(); renderGrid();
+  });
+  $('editBtn').addEventListener('click', function () { editing = !editing; render(); });
+  function go(offsetDays) {
+    weekStart = new Date(weekStart.getTime() + offsetDays * DAY_MS);
+    state = { staff: [], note: '' };
+    render(); watch();
+  }
+  $('prev').addEventListener('click', function () { go(-7); });
+  $('next').addEventListener('click', function () { go(7); });
+  $('today').addEventListener('click', function () {
+    weekStart = mondayOf(new Date()); state = { staff: [], note: '' }; render(); watch();
+  });
+
+  /* ---------- start ---------- */
+  render();
+  (async function () {
+    var c = window.claude;
+    if (!c || !c.use) { setStatus('Open this page in Claude to see the rota.', true); return; }
+    var user = await c.use('user');
+    try { canEdit = (await (user && user.canEdit())) === true; } catch (e) { canEdit = false; }
+    db = await c.use('db');
+    if (!db) { setStatus('Sign in to see the rota.', true); return; }
+    render(); watch();
+  })();
+})();
+</script>
+
+</body></html>
